@@ -1,25 +1,3 @@
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: backend-config
-  namespace: app
-data:
-  DB_HOST: postgres.database.svc.cluster.local
-  DB_PORT: "5432"
-  DB_NAME: mensagensdb
-  API_HOST: "0.0.0.0"
-  API_PORT: "5000"
----
-apiVersion: v1
-kind: Secret
-metadata:
-  name: backend-secret
-  namespace: app
-type: Opaque
-stringData:
-  DB_USER: postgres
-  DB_PASSWORD: postgres
----
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -75,5 +53,3 @@ spec:
     - name: http
       port: 5000
       targetPort: 5000
-
-
