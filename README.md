@@ -38,9 +38,10 @@ A aplicação está organizada em dois Namespaces:
 ## Estrutura do Repositório
 
 ```text
-Projeto01/
+projeto-k8s-deploy/
 ├── README.md
 ├── namespace.yaml
+├── kind-config.yaml
 ├── frontend/
 │   └── deployment.yaml
 ├── backend/
@@ -74,9 +75,11 @@ O serviço do Docker deve estar em execução.
 
 ### 2. Clonar o Repositório
 
+Clone o repositório do projeto:
+
 ```bash
-git clone https://github.com/pedrofilhojp/kube-students-projects.git
-cd kube-students-projects/Projeto01
+git clone https://github.com/caua-fonseca/projeto-k8s-deploy.git
+cd projeto-k8s-deploy
 ```
 
 ### 3. Criar o Cluster Kind
