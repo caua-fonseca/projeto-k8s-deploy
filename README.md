@@ -6,6 +6,7 @@ Projeto de implantação de uma aplicação fullstack de gerenciamento de mensag
 
 - **Nome:** Cauã Victor Fonseca D'Almeida
 - **Matrícula:** 20241380021
+
 ---
 
 ## Arquitetura da Solução
@@ -25,7 +26,7 @@ A aplicação está organizada em dois Namespaces:
   - **Banco de Dados (`postgres`):** PostgreSQL 15 executado por meio de um StatefulSet com 1 réplica.
   - **Secret (`postgres-secret`):** armazena as credenciais e configurações iniciais do banco de dados.
   - **Services (`postgres` e `postgres-headless`):** permitem a comunicação interna com o banco de dados.
-  - **Persistência:** PersistentVolumeClaim de **1 GiB**, utilizando o StorageClass `standard` e acesso `ReadWriteOnce`, garantindo o armazenamento persistente dos dados.
+  - **Persistência:** PersistentVolumeClaim de **1 GiB**, criado automaticamente pelo `volumeClaimTemplates` do StatefulSet, utilizando o StorageClass `standard` e acesso `ReadWriteOnce`.
 
 ### Imagens públicas no Docker Hub
 
@@ -38,13 +39,22 @@ A aplicação está organizada em dois Namespaces:
 
 ```text
 Projeto01/
-├── kind-config.yaml
-├── k8s-database.yaml
-├── k8s-backend.yaml
-├── k8s-frontend.yaml
-├── k8s-ingress.yaml
-└── README.md
+├── README.md
+├── namespace.yaml
+├── frontend/
+│   └── deployment.yaml
+├── backend/
+│   ├── deployment.yaml
+│   └── configmap.yaml
+├── database/
+│   ├── statefulset.yaml
+│   ├── pvc.yaml
+│   └── secret.yaml
+└── ingress/
+    └── ingress.yaml
 ```
+
+**Observação:** o arquivo `database/pvc.yaml` documenta a configuração do PVC. O volume persistente é criado automaticamente pelo StatefulSet por meio de `volumeClaimTemplates`, definido em `database/statefulset.yaml`.
 
 ---
 
@@ -110,9 +120,16 @@ kubectl get pods -n ingress-nginx
 
 ### 5. Criar os Namespaces
 
+Aplique o arquivo `namespace.yaml`:
+
 ```bash
-kubectl create namespace app
-kubectl create namespace database
+kubectl apply -f namespace.yaml
+```
+
+Verifique:
+
+```bash
+kubectl get namespaces
 ```
 
 ### 6. Aplicar os Manifestos da Aplicação
@@ -120,26 +137,30 @@ kubectl create namespace database
 **Banco de dados:**
 
 ```bash
-kubectl apply -f k8s-database.yaml
+kubectl apply -f database/secret.yaml
+kubectl apply -f database/statefulset.yaml
 ```
 
 **Backend:**
 
 ```bash
-kubectl apply -f k8s-backend.yaml
+kubectl apply -f backend/configmap.yaml
+kubectl apply -f backend/deployment.yaml
 ```
 
 **Frontend:**
 
 ```bash
-kubectl apply -f k8s-frontend.yaml
+kubectl apply -f frontend/deployment.yaml
 ```
 
 **Ingress:**
 
 ```bash
-kubectl apply -f k8s-ingress.yaml
+kubectl apply -f ingress/ingress.yaml
 ```
+
+**Observação:** não é necessário aplicar `database/pvc.yaml`, pois o PVC é gerenciado automaticamente pelo StatefulSet.
 
 Verifique os recursos:
 
@@ -210,3 +231,5 @@ Consulte novamente as mensagens:
 ```bash
 curl http://cauafonseca.com.br/api/mensagens
 ```
+
+Se os registros continuarem disponíveis, a persistência dos dados foi validada.
